@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #3b82f6;
+        --secondary-color: #f1f5f9;
+        --border-color: #e2e8f0;
+        --text-color: #334155;
+        --my-message-bg: #dbeafe;
+        --other-message-bg: #ffffff;
+        --notification-text: #64748b;
+      }
+      body {
+        font-family: "Roboto", sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: var(--secondary-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: var(--text-color);
+      }
+      #username-container {
+        padding: 40px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+      #username-container h2 {
+        margin-top: 0;
+        font-weight: 700;
+      }
+      #username-form input {
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 16px;
+        margin-right: 8px;
+        width: 250px;
+      }
+      #username-form button {
+        padding: 12px 20px;
+        border: none;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      #username-form button:hover {
+        background-color: #2563eb;
+      }
+      #chat-container {
+        display: none;
+        width: 90vw;
+        max-width: 1000px;
+        height: 90vh;
+        max-height: 800px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        background-color: var(--secondary-color);
+        display: flex;
+        overflow: hidden;
+      }
+      #sidebar {
+        width: 280px;
+        background-color: white;
+        border-right: 1px solid var(--border-color);
+        padding: 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      #sidebar h3 {
+        margin: 0 0 10px 0;
+        font-size: 18px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+      }
+      #room-form {
+        display: flex;
+      }
+      #room-form input {
+        flex-grow: 1;
+        padding: 8px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px 0 0 4px;
+        border-right: none;
+      }
+      #room-form button {
+        padding: 8px 12px;
+        border: 1px solid var(--border-color);
+        background-color: #f8fafc;
+        border-radius: 0 4px 4px 0;
+        cursor: pointer;
+      }
+      #user-list,
+      #room-list {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        overflow-y: auto;
+      }
+      #user-list li,
+      #room-list li {
+        padding: 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.2s, color 0.2s;
+      }
+      #user-list li:hover,
+      #room-list li:hover {
+        background-color: var(--secondary-color);
+      }
+      #user-list li.active,
+      #room-list li.active {
+        background-color: var(--primary-color);
+        color: white;
+      }
+      #chat-window {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      #chat-header {
+        padding: 15px 20px;
+        font-size: 20px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--border-color);
+        background-color: white;
+      }
+      #messages {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .message-wrapper {
+        display: flex;
+      }
+      .message {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 12px;
+        background-color: var(--other-message-bg);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        word-wrap: break-word;
+      }
+      .message strong {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--primary-color);
+        font-size: 14px;
+      }
+      .my-message {
+        margin-left: auto;
+      }
+      .my-message .message {
+        background-color: var(--my-message-bg);
+      }
+      .my-message .message strong {
+        display: none;
+      }
+      .notification {
+        text-align: center;
+        color: var(--notification-text);
+        font-size: 14px;
+        margin: 10px 0;
+      }
+      #message-form {
+        padding: 20px;
+        display: flex;
+        background-color: white;
+        border-top: 1px solid var(--border-color);
+      }
+      #message-input {
+        flex-grow: 1;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 16px;
+      }
+      #message-form button {
+        padding: 12px 20px;
+        margin-left: 10px;
+        border: none;
+        background-color: var(--primary-color);
+        color: white;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      #message-form button:hover {
+        background-color: #2563eb;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="username-container">
+      <h2>Welcome to Chat</h2>
+      <form id="username-form">
+        <input
+          id="username-input"
+          type="text"
+          placeholder="Enter your username"
+          autocomplete="off"
+        />
+        <button>Join Chat</button>
+      </form>
+    </div>
+
+    <div id="chat-container">
+      <div id="sidebar">
+        <div>
+          <h3>Rooms</h3>
+          <ul id="room-list">
+            <li class="active" data-room-name="Public Chat">Public Chat</li>
+          </ul>
+          <form id="room-form">
+            <input
+              id="room-input"
+              type="text"
+              placeholder="Join or create room"
+              autocomplete="off"
+            />
+            <button>Join</button>
+          </form>
+        </div>
+        <div>
+          <h3>Online Users</h3>
+          <ul id="user-list"></ul>
+        </div>
+      </div>
+      <div id="chat-window">
+        <div id="chat-header">Public Chat</div>
+        <div id="messages"></div>
+        <form id="message-form">
+          <input
+            id="message-input"
+            autocomplete="off"
+            placeholder="Type a message..."
+          />
+          <button>Send</button>
+        </form>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const socket = io();
+
+        const elements = {
+          usernameContainer: document.getElementById("username-container"),
+          chatContainer: document.getElementById("chat-container"),
+          usernameForm: document.getElementById("username-form"),
+          usernameInput: document.getElementById("username-input"),
+          userList: document.getElementById("user-list"),
+          roomList: document.getElementById("room-list"),
+          roomForm: document.getElementById("room-form"),
+          roomInput: document.getElementById("room-input"),
+          chatHeader: document.getElementById("chat-header"),
+          messages: document.getElementById("messages"),
+          messageForm: document.getElementById("message-form"),
+          messageInput: document.getElementById("message-input"),
+        };
+
+        let myUsername = "Anonymous";
+        let activeChat = { type: "room", name: "Public Chat" };
+        const chatHistory = { "Public Chat": [] };
+
+        const renderMessage = (msgData) => {
+          const { username, message, isNotification } = msgData;
+          if (isNotification) {
+            const item = document.createElement("div");
+            item.className = "notification";
+            item.textContent = message;
+            elements.messages.appendChild(item);
+          } else {
+            const wrapper = document.createElement("div");
+            wrapper.className = "message-wrapper";
+            const item = document.createElement("div");
+            item.className = "message";
+            if (username === myUsername) wrapper.classList.add("my-message");
+            item.innerHTML = `<strong>${username}</strong><span></span>`;
+            item.querySelector("span").textContent = message;
+            wrapper.appendChild(item);
+            elements.messages.appendChild(wrapper);
+          }
+          elements.messages.scrollTop = elements.messages.scrollHeight;
+        };
+
+        const addMessageToHistory = (room, messageData) => {
+          if (!chatHistory[room]) chatHistory[room] = [];
+          chatHistory[room].push(messageData);
+        };
+
+        const switchChat = (newChat) => {
+          activeChat = newChat;
+          document
+            .querySelectorAll("#room-list li, #user-list li")
+            .forEach((li) => li.classList.remove("active"));
+
+          let selector, roomNameForHistory;
+          if (activeChat.type === "room") {
+            selector = `#room-list li[data-room-name="${activeChat.name}"]`;
+            elements.chatHeader.textContent = `Room: ${activeChat.name}`;
+            roomNameForHistory = activeChat.name;
+          } else {
+            // private
+            selector = `#user-list li[data-user-name="${activeChat.name}"]`;
+            elements.chatHeader.textContent = `Chat with ${activeChat.name}`;
+            roomNameForHistory = [myUsername, activeChat.name].sort().join("_");
+          }
+          document.querySelector(selector)?.classList.add("active");
+
+          elements.messages.innerHTML = "";
+          (chatHistory[roomNameForHistory] || []).forEach(renderMessage);
+        };
+
+        elements.usernameForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const username = elements.usernameInput.value.trim();
+          if (username) {
+            myUsername = username;
+            socket.emit("set username", username);
+            elements.usernameContainer.style.display = "none";
+            elements.chatContainer.style.display = "flex";
+          }
+        });
+
+        elements.roomForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const roomName = elements.roomInput.value.trim();
+          if (roomName && !chatHistory[roomName])
+            socket.emit("join room", roomName);
+          elements.roomInput.value = "";
+        });
+
+        elements.messageForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const message = elements.messageInput.value.trim();
+          if (!message) return;
+
+          if (activeChat.type === "private") {
+            const roomName = [myUsername, activeChat.name].sort().join("_");
+            const messageData = { username: myUsername, message };
+            // The server only sends to the other person, so we add it to our own history manually.
+            addMessageToHistory(roomName, messageData);
+            renderMessage(messageData);
+            socket.emit("private message", { to: activeChat.name, message });
+          } else {
+            socket.emit("room message", { room: activeChat.name, message });
+          }
+          elements.messageInput.value = "";
+        });
+
+        socket.on("user list", (users) => {
+          const currentActiveUser =
+            activeChat.type === "private" ? activeChat.name : null;
+          elements.userList.innerHTML = "";
+          users.forEach((user) => {
+            if (user !== myUsername) {
+              const li = document.createElement("li");
+              li.textContent = user;
+              li.dataset.userName = user;
+              if (user === currentActiveUser) li.classList.add("active");
+              li.addEventListener("click", () =>
+                switchChat({ type: "private", name: user })
+              );
+              elements.userList.appendChild(li);
+            }
+          });
+        });
+
+        socket.on("room joined", (roomName) => {
+          if (
+            !document.querySelector(
+              `#room-list li[data-room-name="${roomName}"]`
+            )
+          ) {
+            const li = document.createElement("li");
+            li.textContent = roomName;
+            li.dataset.roomName = roomName;
+            li.addEventListener("click", () =>
+              switchChat({ type: "room", name: roomName })
+            );
+            elements.roomList.appendChild(li);
+          }
+          switchChat({ type: "room", name: roomName });
+        });
+
+        socket.on("chat message", (data) => {
+          addMessageToHistory(data.room, data);
+          const currentRoomName =
+            activeChat.type === "private"
+              ? [myUsername, activeChat.name].sort().join("_")
+              : activeChat.name;
+          if (data.room === currentRoomName) renderMessage(data);
+        });
+
+        //handles notifications targeted to specific rooms
+        socket.on("user notification", (data) => {
+          const messageData = { message: data.message, isNotification: true };
+          addMessageToHistory(data.room, messageData);
+          const currentRoomName =
+            activeChat.type === "private"
+              ? [myUsername, activeChat.name].sort().join("_")
+              : activeChat.name;
+          if (data.room === currentRoomName) renderMessage(messageData);
+        });
+
+        document
+          .querySelector("#room-list li")
+          .addEventListener("click", () =>
+            switchChat({ type: "room", name: "Public Chat" })
+          );
+      });
+    </script>
+  </body>
+</html>
